@@ -20,8 +20,6 @@ jobs:
             sha: 'd923a5eb487a17c0a68801bba9ef0f56c81040a8'
           - version: '0.23.5'
             sha: 'a428f5344f777ccafe389c79d5b09384abef1437'
-            # This release has a Python 3.14-only browser dependency conflict.
-            python: '3.12'
             live_catalog: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -39,7 +37,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         id: stable-python
         with:
-          python-version: ${{ matrix.hermes.python || '3.14' }}
+          python-version: "3.14"
       - name: Verify stable release with its own locked dependencies
         shell: bash
         env:
@@ -57,12 +55,8 @@ jobs:
           git -C "$stable_source" checkout --detach FETCH_HEAD
           stable_env="$RUNNER_TEMP/hermes-stable-env"
           if [[ "$LIVE_CATALOG_HOST" == true ]]; then
-            # The shipped source supports Python 3.12. Export its locked requirements
-            # for the CLI tests instead of using the 3.14-only managed build environment.
-            requirements="$RUNNER_TEMP/hermes-stable-requirements.txt"
-            (cd "$stable_source" && uv export --frozen --no-emit-project --no-dev --no-editable -o "$requirements")
-            uv venv --python "$STABLE_PYTHON" "$stable_env"
-            uv pip sync --python "$stable_env/bin/python" --require-hashes "$requirements"
+            # Use this release's builder to validate its own lockfile overrides.
+            (cd "$stable_source" && "$validator_python" -m pm.build_env --source "$stable_source" --out "$stable_env" --python "$STABLE_PYTHON")
           else
             "$validator_python" -m pm.build_env --source "$stable_source" --out "$stable_env" --python "$STABLE_PYTHON"
           fi
