@@ -18,6 +18,9 @@ jobs:
             sha: '818c13be1dc4fd28987e1e881a9408224afd4535'
           - version: '0.22.2'
             sha: 'd923a5eb487a17c0a68801bba9ef0f56c81040a8'
+          - version: '0.23.5'
+            sha: 'a428f5344f777ccafe389c79d5b09384abef1437'
+            live_catalog: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: NousResearch/hermes-agent/.github/actions/plugin-validate@1d6b2786e2b2de70a967c66b6a14e2b83bab30e7
@@ -58,7 +61,7 @@ jobs:
           export PYTHONPATH="$stable_source"
           "$stable_python" -m hermes_cli.main plugins validate "$GITHUB_WORKSPACE" --install-deps
       - name: Accept the published catalog on the stable release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && matrix.hermes.live_catalog
         env:
           HERMES_EXPECTED_SHA: ${{ matrix.hermes.sha }}
         shell: bash
