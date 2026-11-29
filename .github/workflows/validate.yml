@@ -45,6 +45,7 @@ jobs:
         env:
           STABLE_PYTHON: ${{ steps.stable-python.outputs.python-path }}
           STABLE_HERMES_SHA: ${{ matrix.hermes.sha }}
+          LIVE_CATALOG_HOST: ${{ matrix.hermes.live_catalog }}
         run: |
           set -euo pipefail
           hermes_source=("$RUNNER_TEMP"/hermes-plugin-validator.*)
@@ -54,8 +55,18 @@ jobs:
           git -C "$stable_source" remote add origin https://github.com/NousResearch/hermes-agent.git
           git -C "$stable_source" fetch --depth=1 origin "$STABLE_HERMES_SHA"
           git -C "$stable_source" checkout --detach FETCH_HEAD
-          "$validator_python" -m pm.build_env --source "$stable_source" --out "$RUNNER_TEMP/hermes-stable-env" --python "$STABLE_PYTHON"
-          stable_python="$RUNNER_TEMP/hermes-stable-env/bin/python"
+          stable_env="$RUNNER_TEMP/hermes-stable-env"
+          if [[ "$LIVE_CATALOG_HOST" == true ]]; then
+            # The shipped source supports Python 3.12. Export its locked requirements
+            # for the CLI tests instead of using the 3.14-only managed build environment.
+            requirements="$RUNNER_TEMP/hermes-stable-requirements.txt"
+            (cd "$stable_source" && uv export --frozen --no-emit-project --no-dev --no-editable -o "$requirements")
+            uv venv --python "$STABLE_PYTHON" "$stable_env"
+            uv pip sync --python "$stable_env/bin/python" --require-hashes "$requirements"
+          else
+            "$validator_python" -m pm.build_env --source "$stable_source" --out "$stable_env" --python "$STABLE_PYTHON"
+          fi
+          stable_python="$stable_env/bin/python"
           export HERMES_SOURCE="$stable_source"
           "$stable_python" -m unittest discover -s tests -v
           export HERMES_HOME="$RUNNER_TEMP/hermes-stable-home"
