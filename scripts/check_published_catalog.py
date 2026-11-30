@@ -12,6 +12,11 @@ import sys
 import tempfile
 import urllib.request
 
+CATALOG_MODELS = {
+    "1.0.2": ("gpt-4.1-mini", "gpt-4.1"),
+    "1.0.3": ("gpt-4.1-mini", "gpt-4.1", "gemini-4-neon"),
+}
+
 
 def main():
     source = Path(os.environ["HERMES_SOURCE"]).resolve()
@@ -23,12 +28,15 @@ def main():
     with urllib.request.urlopen(url, timeout=30) as response:
         catalog = json.load(response)
     entry = next(item for item in catalog["entries"] if item["name"] == "acedatacloud")
+    expected_models = CATALOG_MODELS.get(entry["version"])
+    if expected_models is None:
+        raise ValueError(f"No acceptance model set for catalog version {entry['version']}")
     with tempfile.TemporaryDirectory(prefix="hermes-published-catalog-") as directory:
         profile = Path(directory)
         env = {key: value for key, value in os.environ.items() if key in {
             "PATH", "SYSTEMROOT", "LANG", "TMP", "TEMP", "HOME",
         }}
-        env.update(HERMES_HOME=str(profile), PYTHONPATH=str(source))
+        env.update(HERMES_HOME=str(profile), HERMES_RUNTIME_DIR=str(profile / "runtime"), PYTHONPATH=str(source))
 
         def run(*args):
             result = subprocess.run(
@@ -58,20 +66,23 @@ from providers import get_provider_profile
 from hermes_cli.models import list_available_providers
 from hermes_cli.runtime_provider import resolve_runtime_provider
 import json
+import sys
+expected_models = sys.argv[1:]
 p = get_provider_profile('acedatacloud')
 assert p is not None
 row = next(row for row in list_available_providers() if row['id'] == 'acedatacloud')
 assert row['label'] == 'Ace Data Cloud' and row['authenticated']
-runtime = resolve_runtime_provider(requested='acedatacloud', target_model='gemini-4-neon')
+runtime = resolve_runtime_provider(requested='acedatacloud', target_model=expected_models[-1])
 assert runtime['provider'] == 'acedatacloud'
 assert runtime['api_mode'] == 'chat_completions'
 assert runtime['base_url'] == 'https://api.acedata.cloud/openai'
-assert set(p.fallback_models) == {'gpt-4.1-mini', 'gpt-4.1', 'gemini-4-neon'}
+assert set(p.fallback_models) == set(expected_models), p.fallback_models
 print(json.dumps({'provider': row, 'models': list(p.fallback_models),
                   'base_url': runtime['base_url'], 'api_mode': runtime['api_mode']}))
-""")
+""", *expected_models)
         print(json.dumps({"published_catalog_install": "passed", "version": version.strip(),
-                          "hermes_sha": hermes_sha,
+                          "hermes_sha": hermes_sha, "catalog_version": entry["version"],
+                          "models": expected_models,
                           "plugin_sha": sha, "tier": entry["tier"]}), flush=True)
 
 

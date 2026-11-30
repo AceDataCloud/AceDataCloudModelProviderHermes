@@ -14,8 +14,9 @@ as a community plugin. It is installed separately and is not bundled with Hermes
 
 After this named provider plugin is installed, **Ace Data Cloud** appears in
 Hermes's own `hermes model` / setup picker. Choose it, enter your Ace API Token
-and select `gpt-4.1-mini`, `gpt-4.1` or `gemini-4-neon`; the endpoint and Chat Completions transport
-are supplied by the profile. Users do not need to type an API base URL.
+and select a model from the installed plugin. Both `gpt-4.1-mini` and `gpt-4.1` are
+available in catalog version 1.0.2. `gemini-4-neon` requires plugin version 1.0.3
+or newer. The profile supplies the endpoint and Chat Completions transport.
 
 This is an official-catalog **community plugin**, installed separately. A fresh
 Hermes installation does not list Ace until the plugin is installed: it is not
@@ -64,12 +65,16 @@ hermes plugins install acedatacloud --enable
 hermes model
 ```
 
-The catalog installs its reviewed source commit. For the latest repository version,
-use `hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --enable`.
-Repository releases and catalog pin updates are published separately.
+Run `hermes plugins info acedatacloud` to check the catalog version and pin.
+Hermes 0.21.6 and 0.22.2 cap the live catalog at 2 MiB. Use a current client such
+as Hermes 0.23.5 to install from the current catalog. To install author release
+1.0.3 by its exact source pin, use:
 
-Choose **Ace Data Cloud**, enter your API key, then select `gpt-4.1-mini`,
-`gpt-4.1` or `gemini-4-neon`. Get a key from your application in the
+```sh
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref 5e019277ff45ff14097a6d18d40abace46919719 --enable
+```
+
+Choose **Ace Data Cloud**, enter your API key, then select an available model. Get a key from your application in the
 [Ace Data Cloud console](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
 Enable the required chat service on that application. Keys scoped to other
 services cannot make chat requests.
@@ -88,11 +93,10 @@ each Hermes profile that should use it.
 
 ## Supported models
 
-The picker offers `gpt-4.1-mini`, `gpt-4.1` and `gemini-4-neon`. All three support text conversations,
-streaming tool calls and subsequent tool-result turns. The plugin filters the
-live catalog to these tested models; if the catalog is unavailable, the same
-three IDs remain available in the picker. This is a picker list, not automatic
-model substitution.
+Version 1.0.2 offers `gpt-4.1-mini` and `gpt-4.1`. Version 1.0.3 also offers
+`gemini-4-neon`. The listed models support text conversations, streamed tool
+calls and subsequent tool-result turns. Each plugin version retains its tested
+model list in the picker when the remote listing is unavailable.
 
 Ace Data Cloud's shared `/models` response also contains image-generation and
 other-protocol models. They are intentionally excluded. This plugin does not
@@ -145,4 +149,5 @@ Validate the installable plugin before publishing:
 hermes plugins validate /absolute/path/to/AceDataCloudModelProviderHermes --install-deps
 ```
 
-Live checks use only disposable Hermes homes and explicitly supplied test keys.
+The opt-in live catalog workflow uses Hermes 0.23.5 and checks the published pin
+with a disposable profile. Runtime compatibility also runs on the legacy releases.
