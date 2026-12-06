@@ -120,8 +120,12 @@ if has_wire:
         )
 
     def test_documented_messages_configuration(self):
-        config = re.search(r"```yaml\n(providers:.*?\n)```", (PLUGIN / "README.md").read_text(), re.S)[1]
-        self.assertIn(config, (PLUGIN / "readme" / "README_zh_Hans.md").read_text())
+        guide = (PLUGIN / "README.md").read_text()
+        localized = (PLUGIN / "readme" / "README_zh_Hans.md").read_text()
+        config = re.search(r"```yaml\n(providers:.*?\n)```", guide, re.S)[1]
+        model_config = re.search(r"```yaml\n(model:.*?\n)```", guide, re.S)[1]
+        self.assertIn(config, localized)
+        self.assertIn(model_config, localized)
         self.run_hermes("""
 from providers.base import ProviderProfile
 if hasattr(ProviderProfile, 'api_mode_for_model'):
@@ -130,10 +134,23 @@ if hasattr(ProviderProfile, 'api_mode_for_model'):
     ace_url = 'https://api.acedata.cloud/v1'
     assert get_custom_provider_extra_headers(ace_url) == {'Authorization': 'Bearer test-key-not-a-credential'}
     assert not get_custom_provider_extra_headers('https://example.org/v1')
-    for model, mode in [('gpt-4.1-mini', 'chat_completions'), ('claude-sonnet-5-5', 'anthropic_messages')]:
+    for model, mode in [('gpt-4.1-mini', 'chat_completions'), ('claude-sonnet-4-6', 'chat_completions'),
+                        ('claude-sonnet-5-5', 'anthropic_messages')]:
         route = resolve_runtime_provider(requested='acedatacloud', target_model=model)
         assert (route['provider'], route['base_url'], route['api_mode']) == ('acedatacloud', ace_url, mode)
 """, config=config)
+        self.run_hermes("""
+from providers.base import ProviderProfile
+if hasattr(ProviderProfile, 'api_mode_for_model'):
+    from hermes_cli.config import get_custom_provider_extra_headers
+    from hermes_cli.runtime_provider import resolve_runtime_provider
+    for model in ('claude-sonnet-4-6', 'claude-opus-4-6', 'claude-sonnet-5-5'):
+        route = resolve_runtime_provider(requested='acedatacloud', target_model=model)
+        assert (route['provider'], route['base_url'], route['api_mode']) == (
+            'acedatacloud', 'https://api.acedata.cloud/v1', 'anthropic_messages'
+        ), (model, route['api_mode'])
+        assert get_custom_provider_extra_headers(route['base_url']) == {'Authorization': 'Bearer test-key-not-a-credential'}
+""", config=config + model_config)
 
     def test_live_catalog_filter_and_unavailable_catalog(self):
         self.run_hermes(

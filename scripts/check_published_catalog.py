@@ -31,7 +31,7 @@ def main():
     expected_models = CATALOG_MODELS.get(entry["version"])
     base_url = "https://api.acedata.cloud/openai"
     messages_models = []
-    if entry["version"] == "1.1.0":
+    if entry["version"] in {"1.1.0", "1.1.1"}:
         modes = json.loads((Path(__file__).resolve().parents[1] / "catalog.json").read_text())
         expected_models = modes["chat_completions"]
         messages_models = modes["anthropic_messages"]
