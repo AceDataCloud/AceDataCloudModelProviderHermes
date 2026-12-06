@@ -4,7 +4,7 @@
 
 ![Ace Data Cloud](../assets/catalog.png)
 
-在 `hermes model` 中选择 **Ace Data Cloud**，可以用自己的 Ace 应用 Key 使用 GPT、Claude、Gemini、GLM、DeepSeek、Grok、Kimi 和 MiMo。在 Hermes 0.23.6 上，插件 **1.1.3 收录 104 个聊天模型，其中 23 个是 Claude**。默认模型是 `gpt-4.1-mini`。[模型 ID 和默认协议](../catalog.json) · [线上目录及价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
+在 `hermes model` 中选择 **Ace Data Cloud**，可以用自己的 Ace 应用 Key 使用 GPT、Claude、Gemini、GLM、DeepSeek、Grok、Kimi 和 MiMo。在 Hermes 0.23.6 上，插件 **1.1.3 收录 104 个聊天模型，其中 23 个是 Claude**。首次选用 Ace 模型时，选择器默认推荐 `gpt-6.2-sol`。已有 profile 如需切换，运行 `hermes model`，选择 **Ace Data Cloud → gpt-6.2-sol**。[模型 ID 和默认协议](../catalog.json) · [线上目录及价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
 
 ## 安装或升级
 
@@ -67,7 +67,7 @@ hermes plugins list --json
 如需发起一笔**收费聊天请求**，可以运行：
 
 ```sh
-hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --oneshot
+hermes chat --provider acedatacloud --model gpt-6.2-sol -q "Reply only OK" --oneshot
 ```
 
 ## 模型数量和协议

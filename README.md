@@ -4,7 +4,7 @@
 
 ![Ace Data Cloud](assets/catalog.png)
 
-Choose **Ace Data Cloud** in `hermes model` to use your Ace application key for GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo. With Hermes 0.23.6, plugin **1.1.3 lists 104 chat models**, including 23 Claude models. The default is `gpt-4.1-mini`. [Model IDs and default protocols](catalog.json) · [Model catalog and pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
+Choose **Ace Data Cloud** in `hermes model` to use your Ace application key for GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo. With Hermes 0.23.6, plugin **1.1.3 lists 104 chat models**, including 23 Claude models. For a new selection, the Ace picker offers `gpt-6.2-sol` first. To switch an existing profile, run `hermes model` and select **Ace Data Cloud → gpt-6.2-sol**. [Model IDs and default protocols](catalog.json) · [Model catalog and pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
 
 ## Install and configure
 
@@ -67,7 +67,7 @@ Find the entry named `acedatacloud`. Check its **local** `version` and `status` 
 To send one **paid** chat request with your selected application:
 
 ```sh
-hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --oneshot
+hermes chat --provider acedatacloud --model gpt-6.2-sol -q "Reply only OK" --oneshot
 ```
 
 ## Supported models

@@ -105,7 +105,7 @@ expected = set(catalog['chat_completions'])
 if has_wire:
     expected.update(catalog['anthropic_messages'])
 assert len(p.fallback_models) == len(expected) and set(p.fallback_models) == expected
-assert p.fallback_models[0] == 'gpt-4.1-mini'
+assert p.fallback_models[0] == 'gpt-6.2-sol'
 assert 'gpt-4o-image' in expected
 assert 'claude-sonnet-5-5' in catalog['chat_completions'] and 'claude-sonnet-5-5' in p.fallback_models
 if has_wire:
@@ -119,6 +119,21 @@ if has_wire:
             ), (model, route['api_mode'])
 """
         )
+
+    def test_picker_recommends_sol_and_keeps_a_previous_selection(self):
+        self.run_hermes("""
+from unittest.mock import patch
+from hermes_cli.auth_model_picker import _prompt_model_selection
+from hermes_cli.models import merge_profile_catalog
+from providers import get_provider_profile
+
+profile = get_provider_profile('acedatacloud')
+models = merge_profile_catalog('acedatacloud', profile, None)
+# Accept the highlighted row, as when pressing Enter in the interactive picker.
+with patch('hermes_cli.curses_ui.curses_radiolist', side_effect=lambda *a, **kw: kw['selected']):
+    for current, expected in [('', 'gpt-6.2-sol'), ('gpt-4.1-mini', 'gpt-4.1-mini')]:
+        assert _prompt_model_selection(models, current_model=current, confirm_provider='acedatacloud') == expected
+""")
 
     def test_documented_messages_configuration(self):
         guide = (PLUGIN / "README.md").read_text()
@@ -135,7 +150,7 @@ if hasattr(ProviderProfile, 'api_mode_for_model'):
     ace_url = 'https://api.acedata.cloud/v1'
     assert get_custom_provider_extra_headers(ace_url) == {'Authorization': 'Bearer test-key-not-a-credential'}
     assert not get_custom_provider_extra_headers('https://example.org/v1')
-    for model, mode in [('gpt-4.1-mini', 'chat_completions'), ('claude-sonnet-4-6', 'chat_completions'),
+    for model, mode in [('gpt-6.2-sol', 'chat_completions'), ('claude-sonnet-4-6', 'chat_completions'),
                         ('claude-sonnet-5-5', 'chat_completions')]:
         route = resolve_runtime_provider(requested='acedatacloud', target_model=model)
         assert (route['provider'], route['base_url'], route['api_mode']) == ('acedatacloud', ace_url, mode)
@@ -174,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps({'data': [{'id': name} for name in [
             'gpt-image-2', 'gpt-4.1', 'claude-sonnet-5-5', 'gpt-4.1-mini', 'gemini-4-neon',
-            'unknown-new-model', 'gpt-4o-image', 'gpt-4.1', 'deepseek-flash'
+            'unknown-new-model', 'gpt-4o-image', 'gpt-4.1', 'deepseek-flash', 'gpt-6.2-sol'
         ]]}).encode())
     def log_message(self, *args):
         pass
@@ -186,8 +201,8 @@ try:
     profile = get_provider_profile('acedatacloud')
     base = f'http://127.0.0.1:{server.server_port}'
     models = profile.fetch_models(api_key='catalog-test', base_url=base)
-    expected = {'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o-image', 'gemini-4-neon', 'deepseek-flash', 'claude-sonnet-5-5'}
-    assert models[0] == 'gpt-4.1-mini' and set(models) == expected
+    expected = {'gpt-6.2-sol', 'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o-image', 'gemini-4-neon', 'deepseek-flash', 'claude-sonnet-5-5'}
+    assert models[0] == 'gpt-6.2-sol' and set(models) == expected
     assert len(models) == len(expected)
     assert requests[0] == ('/models', 'Bearer catalog-test')
     assert profile.fetch_models(base_url=base + '/unavailable') is None

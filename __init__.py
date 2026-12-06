@@ -10,8 +10,8 @@ from providers.base import ProviderProfile
 
 
 CATALOG = json.loads(Path(__file__).with_name("catalog.json").read_text())
-DEFAULT_MODEL = "gpt-4.1-mini"
-CHAT_MODELS = (DEFAULT_MODEL, *(m for m in CATALOG["chat_completions"] if m != DEFAULT_MODEL))
+# The released snapshot lists the provider default first.
+CHAT_MODELS = tuple(CATALOG["chat_completions"])
 MESSAGES_MODELS = frozenset(CATALOG["anthropic_messages"])
 PER_MODEL_WIRE = hasattr(ProviderProfile, "api_mode_for_model")
 
