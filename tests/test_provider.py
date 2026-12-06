@@ -4,8 +4,10 @@ HERMES_SOURCE=/path/to/hermes-agent python -m unittest discover -s tests -v
 """
 
 import os
+import json
 from pathlib import Path
 import shutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,16 +19,16 @@ HERMES = Path(os.environ["HERMES_SOURCE"]).resolve()
 
 
 class ProviderIntegrationTests(unittest.TestCase):
-    def run_hermes(self, source, *, install=True):
+    def run_hermes(self, source, *, install=True, config=""):
         with tempfile.TemporaryDirectory(prefix="hermes-acedatacloud-test-") as temp:
             home = Path(temp)
             if install:
                 destination = home / "plugins" / "acedatacloud"
                 destination.mkdir(parents=True)
-                for name in ("__init__.py", "plugin.yaml", "README.md"):
+                for name in ("__init__.py", "plugin.yaml", "README.md", "catalog.json"):
                     shutil.copy2(PLUGIN / name, destination / name)
                 (home / "config.yaml").write_text(
-                    "plugins:\n  enabled: [acedatacloud]\n", encoding="utf-8"
+                    "plugins:\n  enabled: [acedatacloud]\n" + config, encoding="utf-8"
                 )
             env = {
                 key: value
@@ -70,11 +72,11 @@ assert parse_qs(signup.query) == {
 }
 resolved = resolve_provider_full('acedatacloud')
 assert resolved.id == 'acedatacloud'
-assert resolved.base_url == 'https://api.acedata.cloud/openai'
+assert resolved.base_url == 'https://api.acedata.cloud/v1'
 assert determine_api_mode('acedatacloud') == 'chat_completions'
 credentials = resolve_api_key_provider_credentials('acedatacloud')
 assert credentials['api_key'] == 'test-key-not-a-credential'
-assert credentials['base_url'] == 'https://api.acedata.cloud/openai'
+assert credentials['base_url'] == 'https://api.acedata.cloud/v1'
 row = next(p for p in list_available_providers() if p['id'] == 'acedatacloud')
 assert row['authenticated']
 assert row['label'] == 'Ace Data Cloud'
@@ -89,6 +91,49 @@ print('A separate uninstalled profile has no Ace Data Cloud provider')
 """,
             install=False,
         )
+
+    def test_all_models_use_their_published_protocol(self):
+        catalog = json.loads((PLUGIN / "catalog.json").read_text())
+        self.run_hermes(
+            "catalog = " + repr(catalog) + "\n" + """
+from providers import get_provider_profile
+from providers.base import ProviderProfile
+from hermes_cli.runtime_provider import resolve_runtime_provider
+p = get_provider_profile('acedatacloud')
+has_wire = hasattr(ProviderProfile, 'api_mode_for_model')
+expected = set(catalog['chat_completions'])
+if has_wire:
+    expected.update(catalog['anthropic_messages'])
+assert len(p.fallback_models) == len(expected) and set(p.fallback_models) == expected
+assert p.fallback_models[0] == 'gpt-4.1-mini'
+assert 'gpt-4o-image' in expected
+if has_wire:
+    from hermes_cli.models import merge_profile_catalog
+    assert set(merge_profile_catalog('acedatacloud', p, None)) == expected
+    for mode, models in catalog.items():
+        for model in models:
+            route = resolve_runtime_provider(requested='acedatacloud', target_model=model)
+            assert (route['provider'], route['base_url'], route['api_mode']) == (
+                'acedatacloud', p.base_url, mode
+            ), (model, route['api_mode'])
+"""
+        )
+
+    def test_documented_messages_configuration(self):
+        config = re.search(r"```yaml\n(providers:.*?\n)```", (PLUGIN / "README.md").read_text(), re.S)[1]
+        self.assertIn(config, (PLUGIN / "readme" / "README_zh_Hans.md").read_text())
+        self.run_hermes("""
+from providers.base import ProviderProfile
+if hasattr(ProviderProfile, 'api_mode_for_model'):
+    from hermes_cli.config import get_custom_provider_extra_headers
+    from hermes_cli.runtime_provider import resolve_runtime_provider
+    ace_url = 'https://api.acedata.cloud/v1'
+    assert get_custom_provider_extra_headers(ace_url) == {'Authorization': 'Bearer test-key-not-a-credential'}
+    assert not get_custom_provider_extra_headers('https://example.org/v1')
+    for model, mode in [('gpt-4.1-mini', 'chat_completions'), ('claude-sonnet-5-5', 'anthropic_messages')]:
+        route = resolve_runtime_provider(requested='acedatacloud', target_model=model)
+        assert (route['provider'], route['base_url'], route['api_mode']) == ('acedatacloud', ace_url, mode)
+""", config=config)
 
     def test_live_catalog_filter_and_unavailable_catalog(self):
         self.run_hermes(
@@ -111,7 +156,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps({'data': [{'id': name} for name in [
             'gpt-image-2', 'gpt-4.1', 'claude-sonnet-5-5', 'gpt-4.1-mini', 'gemini-4-neon',
-            'unknown-new-model'
+            'unknown-new-model', 'gpt-4o-image', 'gpt-4.1', 'deepseek-flash'
         ]]}).encode())
     def log_message(self, *args):
         pass
@@ -122,12 +167,14 @@ thread.start()
 try:
     profile = get_provider_profile('acedatacloud')
     base = f'http://127.0.0.1:{server.server_port}'
-    assert profile.fetch_models(api_key='catalog-test', base_url=base) == [
-        'gpt-4.1', 'gpt-4.1-mini', 'gemini-4-neon'
-    ]
+    models = profile.fetch_models(api_key='catalog-test', base_url=base)
+    expected = {'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o-image', 'gemini-4-neon', 'deepseek-flash'}
+    if 'claude-sonnet-5-5' in profile.fallback_models:
+        expected.add('claude-sonnet-5-5')
+    assert models[0] == 'gpt-4.1-mini' and set(models) == expected
+    assert len(models) == len(expected)
     assert requests[0] == ('/models', 'Bearer catalog-test')
     assert profile.fetch_models(base_url=base + '/unavailable') is None
-    assert set(profile.fallback_models) == {'gpt-4.1', 'gpt-4.1-mini', 'gemini-4-neon'}
     print('Live catalog excludes unsupported IDs, honors base URL, handles 503')
 finally:
     server.shutdown()

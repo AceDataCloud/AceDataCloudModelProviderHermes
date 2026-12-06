@@ -14,10 +14,11 @@
 hermes plugins install acedatacloud --enable
 ```
 
-用 `hermes plugins info acedatacloud` 核对目录版本和提交。Hermes 0.21.6 和 0.22.2 的在线目录上限为 2 MiB。安装当前目录入口可使用 Hermes 0.23.5。作者版 1.0.3 可按以下提交直接安装，在需要使用的每个 profile 中分别运行。
+用 `hermes plugins info acedatacloud` 核对目录版本和提交。Hermes 0.21.6 和 0.22.2 的在线目录上限为 2 MiB。安装当前目录入口可使用 Hermes 0.23.6。作者版 1.1.0 可按以下版本直接安装，在需要使用的每个 profile 中分别运行。
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref 5e019277ff45ff14097a6d18d40abace46919719 --enable
+ace_sha=$(curl -fsSL -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/AceDataCloud/AceDataCloudModelProviderHermes/commits/v1.1.0)
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "$ace_sha" --enable
 ```
 
 ## 2. 注册、登录并创建或复制Token
@@ -40,9 +41,21 @@ hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref 5e0192
 hermes model
 ```
 
-选择**Ace Data Cloud**，在凭据输入位置粘贴自己的Key，再选 **gpt-4.1-mini** 或 **gpt-4.1**。插件 1.0.3 起也可选择 **gemini-4-neon**。不要把Key写进聊天或Git。环境方式可将`ACEDATACLOUD_API_KEY`放入当前profile的secret `.env`，不放非secret `config.yaml`。
+选择 **Ace Data Cloud**，填写应用的 API Key，再选模型。1.1.0 收录线上八个系列的 104 个聊天模型，首选仍是 `gpt-4.1-mini`。其中 103 个通过 `https://api.acedata.cloud/v1/chat/completions` 调用，按上面的步骤即可使用。可以将 `ACEDATACLOUD_API_KEY` 写入当前 profile 的 `.env`。
 
-插件给出`https://api.acedata.cloud/openai`和`chat_completions`传输，不需要custom-provider YAML。安装后出现原生行不等于无需安装就默认可选。
+### Claude Sonnet 5.5 的额外配置
+
+`claude-sonnet-5-5` 走 Messages。使用 Hermes 0.23.5 或 0.23.6，将原始 Key 放入当前 profile 的 `.env` 中的 `ACEDATACLOUD_API_KEY`。如缺少 Anthropic SDK，运行 `hermes pm install --extra anthropic`。将以下条目合入该 profile 的 `config.yaml`，保留示例中的条目名和环境变量引用。
+
+```yaml
+providers:
+  ace-messages-auth:
+    base_url: https://api.acedata.cloud/v1
+    extra_headers:
+      Authorization: "Bearer ${ACEDATACLOUD_API_KEY}"
+```
+
+重启 Hermes，在 **Ace Data Cloud** 下选择 `claude-sonnet-5-5`。Hermes 会对这个模型使用 `/v1/messages`，按配置为 Ace 接口添加 Bearer 凭据。Hermes 0.21.6 和 0.22.2 的选择器提供 103 个 Chat Completions 模型，升级后可选 Messages 模型。
 
 ![官方Hermes原图编辑预览：Ace模型选择，非实际运行](../assets/tutorial/hermes-model-picker-preview.png)
 
@@ -56,7 +69,7 @@ hermes model
 hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --oneshot
 ```
 
-聊天直接返回文字，不返回媒体task_id。支持对应版本所列模型的文本聊天、流式工具调用和工具结果续轮。不宣称全catalog、Responses、Messages、vision或可配置reasoning全支持。
+文字模型会直接返回回复。插件按[线上聊天目录](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)核对模型和传输协议。图像输入、工具调用等功能取决于具体模型及应用权限。[本版完整模型 ID 与协议](../catalog.json)。
 
 若要Suno、Seedance、HappyHorse、GPT Image、Nano Banana，另安装[Ace媒体插件](https://hermes-agent.nousresearch.com/docs/plugins/acedatacloud-media)，选择对应toolset并阅读[中英媒体指引](https://github.com/AceDataCloud/AceDataCloudMediaHermes#find-your-service)。媒体生成只提交一次，保存task_id，pending时只查同ID；模型Provider本身不注册媒体工具，也没有媒体同ID查询接口。
 
@@ -64,9 +77,9 @@ hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --on
 
 - 没有Ace行：检查已在当前profile安装插件，非其他profile；安装前默认不显示。
 - Key无效：检查原文、应用服务访问、聊天和模型列表API权限、有效期/限额/余额；别用媒体专属Key冒充聊天授权。
-- 模型缺失：核对已安装的插件版本。1.0.2 提供 gpt-4.1-mini 和 gpt-4.1，1.0.3 起增加 gemini-4-neon。模型目录暂时不可达时，已安装版本仍保留已验证的模型列表。
+- 模型缺失时先核对当前 profile 的插件版本。目录版 1.0.3 只列 3 个模型。作者版 1.1.0 随包携带目录，查询失败时仍可选择。能否调用由应用权限、模型服务及余额决定。
 - 429限流稍后处理，额度/余额错误先查账单；不把API错误改成成功结果，不发自动替换模型。
 - 提示词、工具schema和结果发到公开Ace接口；API Key由Hermes管理。插件不读别的凭据、不运行shell/后台进程、不自更新或发送遥测。
 - 费用以[Ace当前价格](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)、你的实际package和权威账单为准；Hermes估算可能不准确，不用历史截图/测试次数换算营收。
 
-本中文指南随源码版本1.0.2提供。GitHub源码发布与Hermes目录审核版本分开：按名称安装得到目录当前固定的commit，新文案和带来源参数的native signup链接只在该commit被目录采用后到达用户。升级时先查看目录版本与SHA，再运行`hermes plugins update acedatacloud`。本文没有发送新的付费请求。
+按名称安装会得到 Hermes 目录当前审核的提交。通过 `hermes plugins info acedatacloud` 查看版本与 SHA，再运行 `hermes plugins update acedatacloud` 升级目录安装的插件。
