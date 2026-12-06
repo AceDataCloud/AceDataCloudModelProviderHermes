@@ -4,15 +4,15 @@
 
 ![Ace Data Cloud](assets/catalog.png)
 
-Choose **Ace Data Cloud** in `hermes model` to use your Ace application key for GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo. With Hermes 0.23.6, plugin **1.1.2 lists 104 chat models**, including 23 Claude models. The default is `gpt-4.1-mini`. [Model IDs and default protocols](catalog.json) · [Model catalog and pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
+Choose **Ace Data Cloud** in `hermes model` to use your Ace application key for GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo. With Hermes 0.23.6, plugin **1.1.3 lists 104 chat models**, including 23 Claude models. The default is `gpt-4.1-mini`. [Model IDs and default protocols](catalog.json) · [Model catalog and pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
 
 ## Install and configure
 
-The Git repository is `AceDataCloud/ModelProviderHermes`. The Hermes catalog and model picker use the provider ID `acedatacloud`. Install the plugin in the Hermes profile where you want to use it. Hermes 0.23.6 supports both protocols and the current online catalog. The plugin declares a minimum of 0.21.5. On 0.21.6 and 0.22.2 the picker offers 103 models with plugin 1.1.x, and the older clients' catalog size limit can prevent installation by name.
+The Git repository is `AceDataCloud/ModelProviderHermes`. The Hermes catalog and model picker use the provider ID `acedatacloud`. Install the plugin in the Hermes profile where you want to use it. Hermes 0.23.6 supports both protocols and the current online catalog. The plugin declares a minimum of 0.21.5. Plugin 1.1.3 also lists all 104 models on Hermes 0.21.6 and 0.22.2. The older clients' catalog size limit can prevent installation by name.
 
 | Your starting point | Choose this path |
 |---|---|
-| I want the version reviewed for the Hermes community catalog. | Use **Catalog install**. `hermes plugins info acedatacloud` shows the catalog version and pinned commit. Catalog 1.0.3 lists 3 models. Versions 1.1.0 through 1.1.2 list 104 on Hermes 0.23.6. |
+| I want the version reviewed for the Hermes community catalog. | Use **Catalog install**. `hermes plugins info acedatacloud` shows the catalog version and pinned commit. Catalog 1.0.3 lists 3 models. Versions 1.1.0 through 1.1.3 list 104 on Hermes 0.23.6. |
 | This is a fresh profile and I want all 104 models now. | Use **Author release**, then the first-install command. |
 | I already installed 1.0.3 and want the full catalog. | Use **Author release**, then the command for replacing an existing installation. |
 
@@ -26,10 +26,10 @@ For an existing catalog installation, `hermes plugins update acedatacloud` follo
 
 ### Author release
 
-Resolve the commit for the [1.1.2 release](https://github.com/AceDataCloud/ModelProviderHermes/releases/tag/v1.1.2) in your shell. Hermes requires the full 40-character commit for `--ref`.
+Resolve the commit for the [1.1.3 release](https://github.com/AceDataCloud/ModelProviderHermes/releases/tag/v1.1.3) in your shell. Hermes requires the full 40-character commit for `--ref`.
 
 ```sh
-ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/ModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
+ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/ModelProviderHermes.git refs/tags/v1.1.3 | cut -f1)
 ```
 
 **First install** — run in a profile with no existing Ace provider:
@@ -52,7 +52,7 @@ An explicit pin stays at that commit. To move it later, resolve the new release 
 hermes plugins list --json
 ```
 
-Find the entry named `acedatacloud`. Check its **local** `version` and `status` before opening the model picker. For the full author release above, expect `1.1.2` and `enabled`. If the installer reports a dependency download failure, restore access to your Python package index, run `hermes pm install`, then `hermes plugins enable acedatacloud` and check the list again.
+Find the entry named `acedatacloud`. Check its **local** `version` and `status` before opening the model picker. For the full author release above, expect `1.1.3` and `enabled`. If the installer reports a dependency download failure, restore access to your Python package index, run `hermes pm install`, then `hermes plugins enable acedatacloud` and check the list again.
 
 ## Get your Ace Data Cloud API key
 
@@ -72,11 +72,11 @@ hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --on
 
 ## Supported models
 
-The public catalog on December 6, 2026 contained 104 chat IDs. In automatic mode 103 use `/v1/chat/completions` and one uses `/v1/messages`. The picker includes a snapshot for offline use. A daily check reports changes to the public catalog. New IDs reach installed plugins through a reviewed release. Access, tool calling and image input depend on the selected model and application. [Included IDs](catalog.json) · [Published endpoints per model](https://platform.acedata.cloud/api/v1/models/)
+In plugin 1.1.3 all 104 chat IDs default to `/v1/chat/completions`. The picker includes a snapshot for offline use. A daily check reports changes to the public catalog. New IDs reach installed plugins through a reviewed release. Access, tool calling and image input depend on the selected model and application. [Included IDs](catalog.json) · [Published endpoints per model](https://platform.acedata.cloud/api/v1/models/)
 
 ### Claude and the Messages API
 
-Ace publishes **Messages for all 23 Claude IDs**. Of these, 22 also support Chat Completions, including `claude-sonnet-4-6` and `claude-opus-4-6`. The named provider uses Chat Completions for those 22 by default. Ace first published `claude-sonnet-5-5` on its native Messages and token-counting endpoints. Its published chat protocol is still Messages only, so Hermes selects `/v1/messages` for this ID. On Hermes 0.21.6 and 0.22.2 the picker omits that single Messages-only ID.
+All **23 Claude models** support both Chat Completions and Messages. Use the standard setup above for any of them, including `claude-sonnet-5-5`. To use the native Messages API explicitly, configure a Claude-focused profile as described below.
 
 **To use Messages on Hermes 0.23.5 or 0.23.6**, put your raw Ace key in `ACEDATACLOUD_API_KEY` in the active profile's `.env`. If the Anthropic SDK is missing, run `hermes pm install --extra anthropic`. Merge this entry into the profile's `config.yaml`. Keep the distinct entry name and the literal environment reference so Hermes supplies Ace's Bearer header for this endpoint:
 
@@ -88,9 +88,7 @@ providers:
       Authorization: "Bearer ${ACEDATACLOUD_API_KEY}"
 ```
 
-Restart Hermes and select **Ace Data Cloud**. Selecting `claude-sonnet-5-5` now automatically uses Messages. For mixed-model use, leave `model.api_mode` unset so Hermes can select the protocol for each model.
-
-**To explicitly use Messages for a dual-protocol Claude**, such as `claude-sonnet-4-6`, keep the header entry above and merge the following keys into the same profile's `model` section. Use this setting in a profile dedicated to Claude. The override applies to the Ace models selected in that profile.
+In the same Claude-focused profile, merge the following keys into the `model` section. This selects `/v1/messages` for the Ace models used in that profile.
 
 ```yaml
 model:
