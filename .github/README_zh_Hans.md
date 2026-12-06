@@ -6,7 +6,7 @@
 
 ![Ace Data Cloud](../assets/catalog.png)
 
-在 `hermes model` 中选择 **Ace Data Cloud**，可以用自己的 Ace 应用 Key 使用 GPT、Claude、Gemini、GLM、DeepSeek、Grok、Kimi 和 MiMo。在 Hermes 0.23.6 上，插件 **1.1.1 收录 104 个聊天模型，其中 23 个是 Claude**。默认模型是 `gpt-4.1-mini`。[模型 ID 和默认协议](../catalog.json) · [线上目录及价格](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+在 `hermes model` 中选择 **Ace Data Cloud**，可以用自己的 Ace 应用 Key 使用 GPT、Claude、Gemini、GLM、DeepSeek、Grok、Kimi 和 MiMo。在 Hermes 0.23.6 上，插件 **1.1.2 收录 104 个聊天模型，其中 23 个是 Claude**。默认模型是 `gpt-4.1-mini`。[模型 ID 和默认协议](../catalog.json) · [线上目录及价格](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## 安装或升级
 
@@ -14,7 +14,7 @@
 
 | 你的情况 | 选哪条路径 |
 |---|---|
-| 想安装 Hermes 官方目录审核的版本 | 选「目录安装」。用 `hermes plugins info acedatacloud` 查看目录版本和固定提交。目录版本 1.0.3 有 3 个模型。1.1.0 和 1.1.1 在 Hermes 0.23.6 上有 104 个。 |
+| 想安装 Hermes 官方目录审核的版本 | 选「目录安装」。用 `hermes plugins info acedatacloud` 查看目录版本和固定提交。目录版本 1.0.3 有 3 个模型。1.1.0 至 1.1.2 在 Hermes 0.23.6 上有 104 个。 |
 | 当前 profile 第一次安装，想直接使用 104 个模型 | 选「作者发布版」，执行首次安装命令。 |
 | 已装 1.0.3，想升级到完整目录 | 选「作者发布版」，执行替换已有安装的命令。 |
 
@@ -28,22 +28,22 @@ hermes plugins install acedatacloud --enable
 
 ### 作者发布版
 
-先在终端取得[作者版 1.1.1](https://github.com/AceDataCloud/AceDataCloudModelProviderHermes/releases/tag/v1.1.1) 对应的提交。Hermes 的 `--ref` 需要完整的 40 位提交 SHA。
+先在终端取得[作者版 1.1.2](https://github.com/AceDataCloud/AceDataCloudModelProviderHermes/releases/tag/v1.1.2) 对应的提交。Hermes 的 `--ref` 需要完整的 40 位提交 SHA。
 
 ```sh
-ace_sha=$(curl -fsSL -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/AceDataCloud/AceDataCloudModelProviderHermes/commits/v1.1.1)
+ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/AceDataCloudModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
 ```
 
 **首次安装**，当前 profile 中还没有 Ace 模型插件时运行：
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "$ace_sha" --enable
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --enable
 ```
 
 **替换已有安装**，适用于原来通过目录或 Git 安装的插件。如手动改过插件目录里的文件，先保存自己的改动：
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "$ace_sha" --force --enable
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --force --enable
 ```
 
 指定 SHA 的安装会固定在这个提交。以后升级作者版时，取新版本的 SHA，再运行替换命令。
@@ -54,7 +54,7 @@ hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "$ace_
 hermes plugins list --json
 ```
 
-找到名称为 `acedatacloud` 的那一项，查看本机的 `version` 和 `status`。按上面的作者版步骤安装后，预期是 `1.1.1` 和 `enabled`。如果安装日志提示 Python 依赖下载失败，恢复软件包源的网络访问，运行 `hermes pm install`、`hermes plugins enable acedatacloud`，再查看列表。
+找到名称为 `acedatacloud` 的那一项，查看本机的 `version` 和 `status`。按上面的作者版步骤安装后，预期是 `1.1.2` 和 `enabled`。如果安装日志提示 Python 依赖下载失败，恢复软件包源的网络访问，运行 `hermes pm install`、`hermes plugins enable acedatacloud`，再查看列表。
 
 ## 配置 Key 并选择模型
 
