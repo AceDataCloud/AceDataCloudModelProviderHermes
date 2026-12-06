@@ -5,7 +5,7 @@
 ![Ace Data Cloud](assets/catalog.png)
 
 Maintained by [Ace Data Cloud](https://platform.acedata.cloud?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). This plugin adds **Ace Data
-Cloud** to Hermes's model and setup pickers using its public Chat Completions API.
+Cloud** to Hermes's model and setup pickers using its published chat model catalog.
 It requires Hermes 0.21.5 or later and is listed in the
 [official Hermes plugin catalog](https://hermes-agent.nousresearch.com/docs/plugins/acedatacloud)
 as a community plugin. It is installed separately and is not bundled with Hermes.
@@ -14,9 +14,10 @@ as a community plugin. It is installed separately and is not bundled with Hermes
 
 After this named provider plugin is installed, **Ace Data Cloud** appears in
 Hermes's own `hermes model` / setup picker. Choose it, enter your Ace API Token
-and select a model from the installed plugin. Both `gpt-4.1-mini` and `gpt-4.1` are
-available in catalog version 1.0.2. `gemini-4-neon` requires plugin version 1.0.3
-or newer. The profile supplies the endpoint and Chat Completions transport.
+and select a model. The 1.1.0 author release includes the published chat catalog
+across GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo. The first choice
+remains `gpt-4.1-mini`. Check the version installed in your profile. Catalog
+release 1.0.3 offers three models.
 
 This is an official-catalog **community plugin**, installed separately. A fresh
 Hermes installation does not list Ace until the plugin is installed: it is not
@@ -67,11 +68,12 @@ hermes model
 
 Run `hermes plugins info acedatacloud` to check the catalog version and pin.
 Hermes 0.21.6 and 0.22.2 cap the live catalog at 2 MiB. Use a current client such
-as Hermes 0.23.5 to install from the current catalog. To install author release
-1.0.3 by its exact source pin, use:
+as Hermes 0.23.6 for the current catalog. To install author release 1.1.0
+directly in this profile, run:
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref 5e019277ff45ff14097a6d18d40abace46919719 --enable
+ace_sha=$(curl -fsSL -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/AceDataCloud/AceDataCloudModelProviderHermes/commits/v1.1.0)
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "$ace_sha" --enable
 ```
 
 Choose **Ace Data Cloud**, enter your API key, then select an available model. Get a key from your application in the
@@ -87,22 +89,44 @@ Then run:
 hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --oneshot
 ```
 
-The plugin supplies the base URL `https://api.acedata.cloud/openai` and the
-`chat_completions` transport. No custom-provider YAML is needed. Install it in
-each Hermes profile that should use it.
+The plugin supplies `https://api.acedata.cloud/v1`. Install and enable the
+provider in each Hermes profile that should use it.
 
 ## Supported models
 
-Version 1.0.2 offers `gpt-4.1-mini` and `gpt-4.1`. Version 1.0.3 also offers
-`gemini-4-neon`. The listed models support text conversations, streamed tool
-calls and subsequent tool-result turns. Each plugin version retains its tested
-model list in the picker when the remote listing is unavailable.
+Release 1.1.0 includes 104 chat model IDs from the [Ace catalog](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
+103 support Chat Completions with the settings above. Model-specific features
+and access depend on the selected model and the application's permissions. A
+cached listing is available when model discovery is offline. The reviewed
+[model list](catalog.json) is checked daily against public metadata.
 
-Ace Data Cloud's shared `/models` response also contains image-generation and
-other-protocol models. They are intentionally excluded. This plugin does not
-claim support for the full catalog, Responses, Messages, vision, prompt caching
-or configurable reasoning. New model families will be added after validating
-their Hermes transport behavior.
+### Claude Sonnet 5.5 (Messages)
+
+For `claude-sonnet-5-5`, use Hermes 0.23.5 or 0.23.6, put the raw key in
+`ACEDATACLOUD_API_KEY` in this profile's `.env`, and install Hermes's
+Anthropic SDK with `hermes pm install --extra anthropic` if needed. Merge
+this entry into the profile's `config.yaml`. Keep the literal environment
+reference and the distinct entry name shown. Hermes looks up the header by
+endpoint, while **Ace Data Cloud** continues to select the wire for each model.
+
+```yaml
+providers:
+  ace-messages-auth:
+    base_url: https://api.acedata.cloud/v1
+    extra_headers:
+      Authorization: "Bearer ${ACEDATACLOUD_API_KEY}"
+```
+
+Restart Hermes, choose **Ace Data Cloud** in the picker, then select
+`claude-sonnet-5-5`. For a single paid test:
+
+```sh
+hermes chat --provider acedatacloud --model claude-sonnet-5-5 -q "Reply only OK" --oneshot
+```
+
+Hermes 0.21.6 and 0.22.2 support the 103 Chat Completions models. Their native
+provider API cannot switch protocols per model, so the Messages-only model is
+omitted from their picker.
 
 Calls use your Ace Data Cloud balance. See the
 [current model catalog and pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) and
@@ -112,9 +136,10 @@ for this provider; the Ace Data Cloud usage and billing records are authoritativ
 ## Data and permissions
 
 - Hermes sends chat messages, configured tool schemas and tool results to
-  `https://api.acedata.cloud/openai/chat/completions` with your API key. Model
-  discovery calls `https://api.acedata.cloud/openai/models` through Hermes's
-  standard credentialed client. A user-configured base URL overrides both.
+  `https://api.acedata.cloud/v1/chat/completions` or
+  `https://api.acedata.cloud/v1/messages` with your API key. Model discovery
+  reads `/models` at the configured inference base URL and intersects IDs
+  with the reviewed catalog. The public catalog sync script needs no API key.
 - The plugin declares only `ACEDATACLOUD_API_KEY`; Hermes manages that secret.
   It does not read other applications' credentials, write files, run shell
   commands, start background processes, install dependencies or update itself.
@@ -142,6 +167,10 @@ and a pinned main commit. With a prepared Hermes interpreter, run:
 ```sh
 HERMES_SOURCE=/absolute/path/to/hermes-agent python -m unittest discover -s tests -v
 ```
+
+Refresh the snapshot with `python scripts/sync_model_catalog.py`. Pass
+`--check` to compare without editing. Review any changes to model IDs and wire
+assignments before releasing a new pin.
 
 Validate the installable plugin before publishing:
 

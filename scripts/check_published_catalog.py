@@ -29,6 +29,13 @@ def main():
         catalog = json.load(response)
     entry = next(item for item in catalog["entries"] if item["name"] == "acedatacloud")
     expected_models = CATALOG_MODELS.get(entry["version"])
+    base_url = "https://api.acedata.cloud/openai"
+    messages_models = []
+    if entry["version"] == "1.1.0":
+        modes = json.loads((Path(__file__).resolve().parents[1] / "catalog.json").read_text())
+        expected_models = modes["chat_completions"]
+        messages_models = modes["anthropic_messages"]
+        base_url = "https://api.acedata.cloud/v1"
     if expected_models is None:
         raise ValueError(f"No acceptance model set for catalog version {entry['version']}")
     with tempfile.TemporaryDirectory(prefix="hermes-published-catalog-") as directory:
@@ -67,22 +74,27 @@ from hermes_cli.models import list_available_providers
 from hermes_cli.runtime_provider import resolve_runtime_provider
 import json
 import sys
-expected_models = sys.argv[1:]
+from providers.base import ProviderProfile
+base_url, messages_json, *expected_models = sys.argv[1:]
+if hasattr(ProviderProfile, 'api_mode_for_model'):
+    expected_models += json.loads(messages_json)
 p = get_provider_profile('acedatacloud')
 assert p is not None
 row = next(row for row in list_available_providers() if row['id'] == 'acedatacloud')
 assert row['label'] == 'Ace Data Cloud' and row['authenticated']
-runtime = resolve_runtime_provider(requested='acedatacloud', target_model=expected_models[-1])
+runtime = resolve_runtime_provider(requested='acedatacloud', target_model='gpt-4.1-mini')
 assert runtime['provider'] == 'acedatacloud'
 assert runtime['api_mode'] == 'chat_completions'
-assert runtime['base_url'] == 'https://api.acedata.cloud/openai'
+assert runtime['base_url'] == base_url
+if 'claude-sonnet-5-5' in expected_models:
+    assert resolve_runtime_provider(requested='acedatacloud', target_model='claude-sonnet-5-5')['api_mode'] == 'anthropic_messages'
 assert set(p.fallback_models) == set(expected_models), p.fallback_models
 print(json.dumps({'provider': row, 'models': list(p.fallback_models),
                   'base_url': runtime['base_url'], 'api_mode': runtime['api_mode']}))
-""", *expected_models)
+""", base_url, json.dumps(messages_models), *expected_models)
         print(json.dumps({"published_catalog_install": "passed", "version": version.strip(),
                           "hermes_sha": hermes_sha, "catalog_version": entry["version"],
-                          "models": expected_models,
+                          "chat_models": expected_models, "messages_models": messages_models,
                           "plugin_sha": sha, "tier": entry["tier"]}), flush=True)
 
 
