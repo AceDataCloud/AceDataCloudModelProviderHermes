@@ -8,7 +8,7 @@ Choose **Ace Data Cloud** in `hermes model` to use your Ace application key for 
 
 ## Install and configure
 
-Install the plugin in the Hermes profile where you want to use it. Hermes 0.23.6 supports both protocols and the current online catalog. The plugin declares a minimum of 0.21.5. On 0.21.6 and 0.22.2 the picker offers 103 models with plugin 1.1.x, and the older clients' catalog size limit can prevent installation by name.
+The Git repository is `AceDataCloud/ModelProviderHermes`. The Hermes catalog and model picker use the provider ID `acedatacloud`. Install the plugin in the Hermes profile where you want to use it. Hermes 0.23.6 supports both protocols and the current online catalog. The plugin declares a minimum of 0.21.5. On 0.21.6 and 0.22.2 the picker offers 103 models with plugin 1.1.x, and the older clients' catalog size limit can prevent installation by name.
 
 | Your starting point | Choose this path |
 |---|---|
@@ -26,22 +26,22 @@ For an existing catalog installation, `hermes plugins update acedatacloud` follo
 
 ### Author release
 
-Resolve the commit for the [1.1.2 release](https://github.com/AceDataCloud/AceDataCloudModelProviderHermes/releases/tag/v1.1.2) in your shell. Hermes requires the full 40-character commit for `--ref`.
+Resolve the commit for the [1.1.2 release](https://github.com/AceDataCloud/ModelProviderHermes/releases/tag/v1.1.2) in your shell. Hermes requires the full 40-character commit for `--ref`.
 
 ```sh
-ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/AceDataCloudModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
+ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/ModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
 ```
 
 **First install** — run in a profile with no existing Ace provider:
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --enable
+hermes plugins install AceDataCloud/ModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --enable
 ```
 
 **Replace an existing install** — for an existing Git/catalog copy, save any local edits to the plugin files before replacing them:
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --force --enable
+hermes plugins install AceDataCloud/ModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --force --enable
 ```
 
 An explicit pin stays at that commit. To move it later, resolve the new release SHA and use the replacement command.
@@ -76,7 +76,7 @@ The public catalog on December 6, 2026 contained 104 chat IDs. In automatic mode
 
 ### Claude and the Messages API
 
-Ace publishes **Messages for all 23 Claude IDs**. Of these, 22 also support Chat Completions, including `claude-sonnet-4-6` and `claude-opus-4-6`. The named provider uses Chat Completions for those 22 by default. Only `claude-sonnet-5-5` requires Messages. On Hermes 0.21.6 and 0.22.2 the picker omits that single Messages-only ID.
+Ace publishes **Messages for all 23 Claude IDs**. Of these, 22 also support Chat Completions, including `claude-sonnet-4-6` and `claude-opus-4-6`. The named provider uses Chat Completions for those 22 by default. Ace first published `claude-sonnet-5-5` on its native Messages and token-counting endpoints. Its published chat protocol is still Messages only, so Hermes selects `/v1/messages` for this ID. On Hermes 0.21.6 and 0.22.2 the picker omits that single Messages-only ID.
 
 **To use Messages on Hermes 0.23.5 or 0.23.6**, put your raw Ace key in `ACEDATACLOUD_API_KEY` in the active profile's `.env`. If the Anthropic SDK is missing, run `hermes pm install --extra anthropic`. Merge this entry into the profile's `config.yaml`. Keep the distinct entry name and the literal environment reference so Hermes supplies Ace's Bearer header for this endpoint:
 
@@ -121,7 +121,7 @@ With a prepared Hermes checkout and its interpreter:
 
 ```sh
 HERMES_SOURCE=/absolute/path/to/hermes-agent python -m unittest discover -s tests -v
-hermes plugins validate /absolute/path/to/AceDataCloudModelProviderHermes --install-deps
+hermes plugins validate /absolute/path/to/ModelProviderHermes --install-deps
 ```
 
 Refresh the offline snapshot with `python scripts/sync_model_catalog.py`, or pass `--check` to compare it with public metadata. Review the IDs and protocol assignments before publishing a new version.

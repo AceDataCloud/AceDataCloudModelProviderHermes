@@ -10,7 +10,7 @@
 
 ## 安装或升级
 
-在准备使用模型的 Hermes profile 中操作。Hermes 0.23.6 支持两种协议，也能读取当前在线目录。插件声明的最低版本是 0.21.5。在 0.21.6 和 0.22.2 上，插件 1.1.x 的选择器提供 103 项；这两个旧客户端的目录大小限制还可能影响按名称安装。
+Git 仓库名是 `AceDataCloud/ModelProviderHermes`。Hermes 目录安装和选择供应商时使用的 ID 都是 `acedatacloud`。在准备使用模型的 profile 中操作。Hermes 0.23.6 支持两种协议，也能读取当前在线目录。插件声明的最低版本是 0.21.5。在 0.21.6 和 0.22.2 上，插件 1.1.x 的选择器提供 103 项；这两个旧客户端的目录大小限制还可能影响按名称安装。
 
 | 你的情况 | 选哪条路径 |
 |---|---|
@@ -28,22 +28,22 @@ hermes plugins install acedatacloud --enable
 
 ### 作者发布版
 
-先在终端取得[作者版 1.1.2](https://github.com/AceDataCloud/AceDataCloudModelProviderHermes/releases/tag/v1.1.2) 对应的提交。Hermes 的 `--ref` 需要完整的 40 位提交 SHA。
+先在终端取得[作者版 1.1.2](https://github.com/AceDataCloud/ModelProviderHermes/releases/tag/v1.1.2) 对应的提交。Hermes 的 `--ref` 需要完整的 40 位提交 SHA。
 
 ```sh
-ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/AceDataCloudModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
+ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/ModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
 ```
 
 **首次安装**，当前 profile 中还没有 Ace 模型插件时运行：
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --enable
+hermes plugins install AceDataCloud/ModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --enable
 ```
 
 **替换已有安装**，适用于原来通过目录或 Git 安装的插件。如手动改过插件目录里的文件，先保存自己的改动：
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --force --enable
+hermes plugins install AceDataCloud/ModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --force --enable
 ```
 
 指定 SHA 的安装会固定在这个提交。以后升级作者版时，取新版本的 SHA，再运行替换命令。
@@ -78,7 +78,7 @@ hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --on
 
 ### Claude 怎么走 Messages API
 
-Ace 的 **23 个 Claude 型号全部开放 Messages**。其中 22 个也开放 Chat Completions，例如 `claude-sonnet-4-6` 和 `claude-opus-4-6`，插件默认给这 22 个使用 Chat Completions。只有 `claude-sonnet-5-5` 必须走 Messages。Hermes 0.21.6 和 0.22.2 的选择器会省略这个仅支持 Messages 的型号。
+Ace 的 **23 个 Claude 型号全部开放 Messages**。其中 22 个也开放 Chat Completions，例如 `claude-sonnet-4-6` 和 `claude-opus-4-6`，插件默认给这 22 个使用 Chat Completions。Ace 上线 `claude-sonnet-5-5` 时先开放了原生 Messages 和 token 计数。这个型号目前公开的聊天协议仍然只有 Messages，所以 Hermes 会选 `/v1/messages`。Hermes 0.21.6 和 0.22.2 的选择器会省略这个仅支持 Messages 的型号。
 
 **在 Hermes 0.23.5 或 0.23.6 上使用 Messages**，先把 Ace Key 原文放在当前 profile 的 `.env` 的 `ACEDATACLOUD_API_KEY` 中。如果缺少 Anthropic SDK，运行 `hermes pm install --extra anthropic`。把下面这项合入该 profile 的 `config.yaml`。保留示例中的条目名和环境变量引用，Hermes 会为这个 Ace 地址添加 Bearer 凭据。
 
