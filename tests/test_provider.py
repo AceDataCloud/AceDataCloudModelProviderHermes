@@ -107,6 +107,7 @@ if has_wire:
 assert len(p.fallback_models) == len(expected) and set(p.fallback_models) == expected
 assert p.fallback_models[0] == 'gpt-4.1-mini'
 assert 'gpt-4o-image' in expected
+assert 'claude-sonnet-5-5' in catalog['chat_completions'] and 'claude-sonnet-5-5' in p.fallback_models
 if has_wire:
     from hermes_cli.models import merge_profile_catalog
     assert set(merge_profile_catalog('acedatacloud', p, None)) == expected
@@ -135,7 +136,7 @@ if hasattr(ProviderProfile, 'api_mode_for_model'):
     assert get_custom_provider_extra_headers(ace_url) == {'Authorization': 'Bearer test-key-not-a-credential'}
     assert not get_custom_provider_extra_headers('https://example.org/v1')
     for model, mode in [('gpt-4.1-mini', 'chat_completions'), ('claude-sonnet-4-6', 'chat_completions'),
-                        ('claude-sonnet-5-5', 'anthropic_messages')]:
+                        ('claude-sonnet-5-5', 'chat_completions')]:
         route = resolve_runtime_provider(requested='acedatacloud', target_model=model)
         assert (route['provider'], route['base_url'], route['api_mode']) == ('acedatacloud', ace_url, mode)
 """, config=config)
@@ -185,9 +186,7 @@ try:
     profile = get_provider_profile('acedatacloud')
     base = f'http://127.0.0.1:{server.server_port}'
     models = profile.fetch_models(api_key='catalog-test', base_url=base)
-    expected = {'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o-image', 'gemini-4-neon', 'deepseek-flash'}
-    if 'claude-sonnet-5-5' in profile.fallback_models:
-        expected.add('claude-sonnet-5-5')
+    expected = {'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o-image', 'gemini-4-neon', 'deepseek-flash', 'claude-sonnet-5-5'}
     assert models[0] == 'gpt-4.1-mini' and set(models) == expected
     assert len(models) == len(expected)
     assert requests[0] == ('/models', 'Bearer catalog-test')

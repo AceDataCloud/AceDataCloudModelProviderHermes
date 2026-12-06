@@ -6,15 +6,15 @@
 
 ![Ace Data Cloud](../assets/catalog.png)
 
-在 `hermes model` 中选择 **Ace Data Cloud**，可以用自己的 Ace 应用 Key 使用 GPT、Claude、Gemini、GLM、DeepSeek、Grok、Kimi 和 MiMo。在 Hermes 0.23.6 上，插件 **1.1.2 收录 104 个聊天模型，其中 23 个是 Claude**。默认模型是 `gpt-4.1-mini`。[模型 ID 和默认协议](../catalog.json) · [线上目录及价格](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+在 `hermes model` 中选择 **Ace Data Cloud**，可以用自己的 Ace 应用 Key 使用 GPT、Claude、Gemini、GLM、DeepSeek、Grok、Kimi 和 MiMo。在 Hermes 0.23.6 上，插件 **1.1.3 收录 104 个聊天模型，其中 23 个是 Claude**。默认模型是 `gpt-4.1-mini`。[模型 ID 和默认协议](../catalog.json) · [线上目录及价格](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## 安装或升级
 
-Git 仓库名是 `AceDataCloud/ModelProviderHermes`。Hermes 目录安装和选择供应商时使用的 ID 都是 `acedatacloud`。在准备使用模型的 profile 中操作。Hermes 0.23.6 支持两种协议，也能读取当前在线目录。插件声明的最低版本是 0.21.5。在 0.21.6 和 0.22.2 上，插件 1.1.x 的选择器提供 103 项；这两个旧客户端的目录大小限制还可能影响按名称安装。
+Git 仓库名是 `AceDataCloud/ModelProviderHermes`。Hermes 目录安装和选择供应商时使用的 ID 都是 `acedatacloud`。在准备使用模型的 profile 中操作。Hermes 0.23.6 支持两种协议，也能读取当前在线目录。插件声明的最低版本是 0.21.5。在 Hermes 0.21.6 和 0.22.2 上，插件 1.1.3 也能列出全部 104 项。这两个旧客户端的目录大小限制可能影响按名称安装。
 
 | 你的情况 | 选哪条路径 |
 |---|---|
-| 想安装 Hermes 官方目录审核的版本 | 选「目录安装」。用 `hermes plugins info acedatacloud` 查看目录版本和固定提交。目录版本 1.0.3 有 3 个模型。1.1.0 至 1.1.2 在 Hermes 0.23.6 上有 104 个。 |
+| 想安装 Hermes 官方目录审核的版本 | 选「目录安装」。用 `hermes plugins info acedatacloud` 查看目录版本和固定提交。目录版本 1.0.3 有 3 个模型。1.1.0 至 1.1.3 在 Hermes 0.23.6 上有 104 个。 |
 | 当前 profile 第一次安装，想直接使用 104 个模型 | 选「作者发布版」，执行首次安装命令。 |
 | 已装 1.0.3，想升级到完整目录 | 选「作者发布版」，执行替换已有安装的命令。 |
 
@@ -28,10 +28,10 @@ hermes plugins install acedatacloud --enable
 
 ### 作者发布版
 
-先在终端取得[作者版 1.1.2](https://github.com/AceDataCloud/ModelProviderHermes/releases/tag/v1.1.2) 对应的提交。Hermes 的 `--ref` 需要完整的 40 位提交 SHA。
+先在终端取得[作者版 1.1.3](https://github.com/AceDataCloud/ModelProviderHermes/releases/tag/v1.1.3) 对应的提交。Hermes 的 `--ref` 需要完整的 40 位提交 SHA。
 
 ```sh
-ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/ModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
+ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/ModelProviderHermes.git refs/tags/v1.1.3 | cut -f1)
 ```
 
 **首次安装**，当前 profile 中还没有 Ace 模型插件时运行：
@@ -54,7 +54,7 @@ hermes plugins install AceDataCloud/ModelProviderHermes --ref "${ace_sha:?Could 
 hermes plugins list --json
 ```
 
-找到名称为 `acedatacloud` 的那一项，查看本机的 `version` 和 `status`。按上面的作者版步骤安装后，预期是 `1.1.2` 和 `enabled`。如果安装日志提示 Python 依赖下载失败，恢复软件包源的网络访问，运行 `hermes pm install`、`hermes plugins enable acedatacloud`，再查看列表。
+找到名称为 `acedatacloud` 的那一项，查看本机的 `version` 和 `status`。按上面的作者版步骤安装后，预期是 `1.1.3` 和 `enabled`。如果安装日志提示 Python 依赖下载失败，恢复软件包源的网络访问，运行 `hermes pm install`、`hermes plugins enable acedatacloud`，再查看列表。
 
 ## 配置 Key 并选择模型
 
@@ -74,11 +74,11 @@ hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --on
 
 ## 模型数量和协议
 
-2026 年 12 月 6 日的线上目录有 104 个聊天模型。自动选择协议时，103 个走 `/v1/chat/completions`，1 个走 `/v1/messages`。插件内置模型清单，离线也能展示。每日检查会报告线上目录差异，新增模型随插件更新交付。模型权限、工具调用与图片输入取决于所选模型和应用。[本版模型清单](../catalog.json) · [线上各模型端点](https://platform.acedata.cloud/api/v1/models/)
+插件 1.1.3 的 104 个聊天模型默认走 `/v1/chat/completions`。插件内置模型清单，离线也能展示。每日检查会报告线上目录差异，新增模型随插件更新交付。模型权限、工具调用与图片输入取决于所选模型和应用。[本版模型清单](../catalog.json) · [线上各模型端点](https://platform.acedata.cloud/api/v1/models/)
 
 ### Claude 怎么走 Messages API
 
-Ace 的 **23 个 Claude 型号全部开放 Messages**。其中 22 个也开放 Chat Completions，例如 `claude-sonnet-4-6` 和 `claude-opus-4-6`，插件默认给这 22 个使用 Chat Completions。Ace 上线 `claude-sonnet-5-5` 时先开放了原生 Messages 和 token 计数。这个型号目前公开的聊天协议仍然只有 Messages，所以 Hermes 会选 `/v1/messages`。Hermes 0.21.6 和 0.22.2 的选择器会省略这个仅支持 Messages 的型号。
+**23 个 Claude 型号都支持 Chat Completions 和 Messages**。使用上面的常规配置即可选用其中任意一个，包括 `claude-sonnet-5-5`。如需显式使用原生 Messages，可按下方步骤配置 Claude 专用 profile。
 
 **在 Hermes 0.23.5 或 0.23.6 上使用 Messages**，先把 Ace Key 原文放在当前 profile 的 `.env` 的 `ACEDATACLOUD_API_KEY` 中。如果缺少 Anthropic SDK，运行 `hermes pm install --extra anthropic`。把下面这项合入该 profile 的 `config.yaml`。保留示例中的条目名和环境变量引用，Hermes 会为这个 Ace 地址添加 Bearer 凭据。
 
@@ -90,9 +90,7 @@ providers:
       Authorization: "Bearer ${ACEDATACLOUD_API_KEY}"
 ```
 
-重启 Hermes，在 **Ace Data Cloud** 下选 `claude-sonnet-5-5`，会自动使用 Messages。平时混用多个模型系列时，保持 `model.api_mode` 未设置，Hermes 会按模型选择协议。
-
-**如果希望其他 Claude 也走 Messages**，例如 `claude-sonnet-4-6`，保留上面的凭据条目，在同一个 profile 的 `model` 段合入以下配置。建议使用专门用于 Claude 的 profile，这个设置会影响该 profile 中选择的 Ace 模型。
+在同一个 Claude 专用 profile 的 `model` 段合入以下配置。该 profile 选用的 Ace 模型会通过 `/v1/messages` 调用。
 
 ```yaml
 model:

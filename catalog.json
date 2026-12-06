@@ -22,6 +22,7 @@
     "claude-sonnet-4-5-20250929",
     "claude-sonnet-4-6",
     "claude-sonnet-5",
+    "claude-sonnet-5-5",
     "deepseek-flash",
     "deepseek-v3.2",
     "deepseek-v4-flash",
@@ -104,7 +105,5 @@
     "o3-pro",
     "o4-mini"
   ],
-  "anthropic_messages": [
-    "claude-sonnet-5-5"
-  ]
+  "anthropic_messages": []
 }
