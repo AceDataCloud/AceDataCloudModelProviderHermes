@@ -64,8 +64,6 @@ hermes plugins list --json
 
 ![在应用卡片复制 Key 或打开密钥管理](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![创建专用 Key 并设置限制](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
 如需发起一笔**收费聊天请求**，可以运行：
 
 ```sh
