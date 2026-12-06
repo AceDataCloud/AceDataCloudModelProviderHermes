@@ -16,8 +16,9 @@ as a community plugin. It is installed separately and is not bundled with Hermes
 
 After this named provider plugin is installed, **Ace Data Cloud** appears in
 Hermes's own `hermes model` / setup picker. Choose it, enter your Ace API Token
-and select `gpt-4.1-mini` or `gpt-4.1`; the endpoint and Chat Completions transport
-are supplied by the profile. Users do not need to type an API base URL.
+and select a model from the installed plugin. Both `gpt-4.1-mini` and `gpt-4.1` are
+available in catalog version 1.0.2. `gemini-4-neon` requires plugin version 1.0.3
+or newer. The profile supplies the endpoint and Chat Completions transport.
 
 This is an official-catalog **community plugin**, installed separately. A fresh
 Hermes installation does not list Ace until the plugin is installed: it is not
@@ -49,7 +50,7 @@ new paid calls or current GUI validation. [Source and limits](../assets/tutorial
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Open **General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
+3. If no key is shown on the application card, choose **Create API Key**. Copy the **API Key**, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
 4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
 5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
 
@@ -66,12 +67,16 @@ hermes plugins install acedatacloud --enable
 hermes model
 ```
 
-The catalog installs its reviewed source commit. For the latest repository version,
-use `hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --enable`.
-Repository releases and catalog pin updates are published separately.
+Run `hermes plugins info acedatacloud` to check the catalog version and pin.
+Hermes 0.21.6 and 0.22.2 cap the live catalog at 2 MiB. Use a current client such
+as Hermes 0.23.5 to install from the current catalog. To install author release
+1.0.3 by its exact source pin, use:
 
-Choose **Ace Data Cloud**, enter your API key, then select `gpt-4.1-mini` or
-`gpt-4.1`. Get a key from your application in the
+```sh
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref 5e019277ff45ff14097a6d18d40abace46919719 --enable
+```
+
+Choose **Ace Data Cloud**, enter your API key, then select an available model. Get a key from your application in the
 [Ace Data Cloud console](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 Enable the required chat service on that application. Keys scoped to other
 services cannot make chat requests.
@@ -81,7 +86,7 @@ profile's `.env` file. Keep credentials out of `config.yaml` and source control.
 Then run:
 
 ```sh
-hermes chat --provider acedatacloud --model gpt-4.1-mini --oneshot "Reply only OK"
+hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --oneshot
 ```
 
 The plugin supplies the base URL `https://api.acedata.cloud/openai` and the
@@ -90,11 +95,10 @@ each Hermes profile that should use it.
 
 ## Supported models
 
-The picker offers `gpt-4.1-mini` and `gpt-4.1`. Both support text conversations,
-streaming tool calls and subsequent tool-result turns. The plugin filters the
-live catalog to these tested models; if the catalog is unavailable, the same
-two IDs remain available in the picker. This is a picker list, not automatic
-model substitution.
+Version 1.0.2 offers `gpt-4.1-mini` and `gpt-4.1`. Version 1.0.3 also offers
+`gemini-4-neon`. The listed models support text conversations, streamed tool
+calls and subsequent tool-result turns. Each plugin version retains its tested
+model list in the picker when the remote listing is unavailable.
 
 Ace Data Cloud's shared `/models` response also contains image-generation and
 other-protocol models. They are intentionally excluded. This plugin does not
@@ -147,4 +151,5 @@ Validate the installable plugin before publishing:
 hermes plugins validate /absolute/path/to/AceDataCloudModelProviderHermes --install-deps
 ```
 
-Live checks use only disposable Hermes homes and explicitly supplied test keys.
+The opt-in live catalog workflow uses Hermes 0.23.5 and checks the published pin
+with a disposable profile. Runtime compatibility also runs on the legacy releases.

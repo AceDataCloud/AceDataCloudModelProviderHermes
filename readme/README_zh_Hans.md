@@ -22,7 +22,7 @@ hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref 5e0192
 
 1. 进入[Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)，注册或登录。
 2. 打开**通用应用（General Application）**。确认聊天模型服务访问权限、[当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)及余额。
-3. 复制应用卡片上的**API Key**，或在**Manage Keys → Create**新建`Hermes models`专用Token，方便单独撤销。
+3. 如果卡片上还没有密钥，先点 **Create API Key（创建 API Key）**。然后复制应用卡片上的**API Key**，或在**Manage Keys → Create**新建`Hermes models`专用Token，方便单独撤销。
 4. 检查有效期、消费限额、Allowed APIs；如限制API，需允许聊天及模型列表接口。通用应用Key按获准服务访问；其他专属服务Key未必有聊天权限。当前图不保证免费额度。
 5. 只填Token原文，不带`Bearer `、引号或空格；`platform-...`管理Token不是生成/聊天Key。
 
@@ -51,7 +51,7 @@ hermes model
 先核账户当前余额/套餐和这次消费授权。以下命令会发起**收费聊天请求**，教程没有执行该请求，不能直接当预算授权：
 
 ```sh
-hermes chat --provider acedatacloud --model gpt-4.1-mini --oneshot "Reply only OK"
+hermes chat --provider acedatacloud --model gpt-4.1-mini -q "Reply only OK" --oneshot
 ```
 
 聊天直接返回文字，不返回媒体task_id。支持对应版本所列模型的文本聊天、流式工具调用和工具结果续轮。不宣称全catalog、Responses、Messages、vision或可配置reasoning全支持。
