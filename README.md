@@ -4,7 +4,7 @@
 
 ![Ace Data Cloud](assets/catalog.png)
 
-Choose **Ace Data Cloud** in `hermes model` to use your Ace application key for GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo. With Hermes 0.23.6, plugin **1.1.1 lists 104 chat models**, including 23 Claude models. The default is `gpt-4.1-mini`. [Model IDs and default protocols](catalog.json) · [Model catalog and pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
+Choose **Ace Data Cloud** in `hermes model` to use your Ace application key for GPT, Claude, Gemini, GLM, DeepSeek, Grok, Kimi and MiMo. With Hermes 0.23.6, plugin **1.1.2 lists 104 chat models**, including 23 Claude models. The default is `gpt-4.1-mini`. [Model IDs and default protocols](catalog.json) · [Model catalog and pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)
 
 ## Install and configure
 
@@ -12,7 +12,7 @@ Install the plugin in the Hermes profile where you want to use it. Hermes 0.23.6
 
 | Your starting point | Choose this path |
 |---|---|
-| I want the version reviewed for the Hermes community catalog. | Use **Catalog install**. `hermes plugins info acedatacloud` shows the catalog version and pinned commit. Catalog 1.0.3 lists 3 models. Versions 1.1.0 and 1.1.1 list 104 on Hermes 0.23.6. |
+| I want the version reviewed for the Hermes community catalog. | Use **Catalog install**. `hermes plugins info acedatacloud` shows the catalog version and pinned commit. Catalog 1.0.3 lists 3 models. Versions 1.1.0 through 1.1.2 list 104 on Hermes 0.23.6. |
 | This is a fresh profile and I want all 104 models now. | Use **Author release**, then the first-install command. |
 | I already installed 1.0.3 and want the full catalog. | Use **Author release**, then the command for replacing an existing installation. |
 
@@ -26,22 +26,22 @@ For an existing catalog installation, `hermes plugins update acedatacloud` follo
 
 ### Author release
 
-Resolve the commit for the [1.1.1 release](https://github.com/AceDataCloud/AceDataCloudModelProviderHermes/releases/tag/v1.1.1) in your shell. Hermes requires the full 40-character commit for `--ref`.
+Resolve the commit for the [1.1.2 release](https://github.com/AceDataCloud/AceDataCloudModelProviderHermes/releases/tag/v1.1.2) in your shell. Hermes requires the full 40-character commit for `--ref`.
 
 ```sh
-ace_sha=$(curl -fsSL -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/AceDataCloud/AceDataCloudModelProviderHermes/commits/v1.1.1)
+ace_sha=$(git ls-remote --exit-code --refs https://github.com/AceDataCloud/AceDataCloudModelProviderHermes.git refs/tags/v1.1.2 | cut -f1)
 ```
 
 **First install** — run in a profile with no existing Ace provider:
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "$ace_sha" --enable
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --enable
 ```
 
 **Replace an existing install** — for an existing Git/catalog copy, save any local edits to the plugin files before replacing them:
 
 ```sh
-hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "$ace_sha" --force --enable
+hermes plugins install AceDataCloud/AceDataCloudModelProviderHermes --ref "${ace_sha:?Could not resolve the release tag}" --force --enable
 ```
 
 An explicit pin stays at that commit. To move it later, resolve the new release SHA and use the replacement command.
@@ -52,7 +52,7 @@ An explicit pin stays at that commit. To move it later, resolve the new release 
 hermes plugins list --json
 ```
 
-Find the entry named `acedatacloud`. Check its **local** `version` and `status` before opening the model picker. For the full author release above, expect `1.1.1` and `enabled`. If the installer reports a dependency download failure, restore access to your Python package index, run `hermes pm install`, then `hermes plugins enable acedatacloud` and check the list again.
+Find the entry named `acedatacloud`. Check its **local** `version` and `status` before opening the model picker. For the full author release above, expect `1.1.2` and `enabled`. If the installer reports a dependency download failure, restore access to your Python package index, run `hermes pm install`, then `hermes plugins enable acedatacloud` and check the list again.
 
 ## Get your Ace Data Cloud API key
 
