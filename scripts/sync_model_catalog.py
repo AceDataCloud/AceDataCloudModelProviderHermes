@@ -7,6 +7,7 @@ from urllib.request import Request, urlopen
 
 SOURCE = "https://platform.acedata.cloud/api/v1/models/"
 SNAPSHOT = Path(__file__).resolve().parents[1] / "catalog.json"
+DEFAULT_MODEL = "gpt-6.2-sol"
 WIRES = {
     "chat_completions": ("https://api.acedata.cloud/v1", "/v1/chat/completions", "chat_completions"),
     "messages": ("https://api.acedata.cloud", "/v1/messages", "anthropic_messages"),
@@ -30,10 +31,10 @@ def project(payload):
                 break
         else:
             raise ValueError(f"No supported endpoint for {model}")
-    if "gpt-4.1-mini" not in models["chat_completions"]:
-        raise ValueError("The default model is missing; review before updating the catalog")
+    if DEFAULT_MODEL not in models["chat_completions"]:
+        raise ValueError(f"Default model {DEFAULT_MODEL} is missing its Chat Completions endpoint")
     for ids in models.values():
-        ids.sort()
+        ids.sort(key=lambda model: (model != DEFAULT_MODEL, model))
     return models
 
 
